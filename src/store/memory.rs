@@ -49,7 +49,7 @@ impl MemoryStore {
                 interval.tick().await;
                 let now = Instant::now();
                 let mut evicted = 0;
-                records_clone.retain(|key, record| {
+                records_clone.retain(|key: &String, record: &mut Record| {
                     if now.duration_since(record.last_accessed) > record_ttl {
                         evicted += 1;
                         debug!(key = %key, "Evicted stale rate limit record");

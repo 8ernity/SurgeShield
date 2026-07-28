@@ -6,7 +6,6 @@ use std::future::Future;
 use std::pin::Pin;
 
 use http::{Request, Response, StatusCode};
-use http_body_util::Full;
 use bytes::Bytes;
 use tower_layer::Layer;
 use tower_service::Service;
@@ -58,7 +57,7 @@ where
     S::Future: Send + 'static,
     S::Error: Send + 'static,
     ReqBody: Send + 'static,
-    ResBody: From<Full<Bytes>> + Send + 'static,
+    ResBody: From<Bytes> + Send + 'static,
 {
     type Response = Response<ResBody>;
     type Error = S::Error;
@@ -94,7 +93,7 @@ where
                         let mut response = Response::builder()
                             .status(StatusCode::TOO_MANY_REQUESTS)
                             .header(http::header::CONTENT_TYPE, "application/json")
-                            .body(ResBody::from(Full::new(Bytes::from(json_payload))))
+                            .body(ResBody::from(Bytes::from(json_payload)))
                             .unwrap();
 
                         inject_rate_limit_headers(response.headers_mut(), &decision);

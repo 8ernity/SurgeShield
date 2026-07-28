@@ -47,8 +47,8 @@ fn test_sliding_window_counter() {
     let d3 = engine.evaluate_state(&mut state, 1);
     assert!(!d3.allowed, "Exceeds max requests in 1s window");
 
-    // Sleep past window
-    thread::sleep(Duration::from_millis(1100));
+    // Sleep 1.6s to allow weighted sliding window count to decay
+    thread::sleep(Duration::from_millis(1600));
 
     let d4 = engine.evaluate_state(&mut state, 1);
     assert!(d4.allowed, "New window permits requests again");
