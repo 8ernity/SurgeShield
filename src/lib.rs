@@ -1,6 +1,6 @@
-//! # Rust Rate Limiter
+//! # SurgeShield Rate Limiter (`rust_rate_limiter`)
 //!
-//! A high-performance, asynchronous, thread-safe rate limiter library and Tower/Axum middleware in Rust.
+//! A high-performance, asynchronous, lock-free rate limiter library, Prometheus metrics exporter, and Tower/Axum middleware in Rust.
 //!
 //! ## Quick Example
 //! ```rust,no_run
@@ -17,6 +17,8 @@ pub mod engine;
 pub mod store;
 pub mod config;
 pub mod middleware;
+pub mod metrics;
+pub mod dashboard;
 
 pub use error::{RateLimiterError, Result};
 pub use engine::{
@@ -26,3 +28,5 @@ pub use engine::{
 pub use store::{RateLimitStore, MemoryStore};
 pub use config::KeyExtractor;
 pub use middleware::{RateLimiterLayer, RateLimiterService};
+pub use metrics::init_prometheus;
+pub use dashboard::render_dashboard;

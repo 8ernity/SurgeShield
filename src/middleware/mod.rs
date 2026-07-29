@@ -75,13 +75,20 @@ where
         Box::pin(async move {
             let key = key_extractor.extract(&req).unwrap_or_else(|| "unknown".to_string());
 
-            match store.check_and_consume(&key, 1).await {
+            let start = std::time::Instant::now();
+            let result = store.check_and_consume(&key, 1).await;
+            let duration = start.elapsed();
+            crate::metrics::record_duration(duration.as_secs_f64());
+
+            match result {
                 Ok(decision) => {
                     if decision.allowed {
+                        crate::metrics::record_allowed(&key);
                         let mut response = inner.call(req).await?;
                         inject_rate_limit_headers(response.headers_mut(), &decision);
                         Ok(response)
                     } else {
+                        crate::metrics::record_blocked(&key);
                         // Rate limit exceeded: return HTTP 429 Too Many Requests response
                         let retry_after = decision.reset_after.as_secs().max(1);
                         let json_payload = serde_json::json!({
