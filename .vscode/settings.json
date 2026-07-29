@@ -1,0 +1,9 @@
+{
+  "files.watcherExclude": {
+    "**/target/**": true
+  },
+  "C_Cpp.files.exclude": {
+    "**/target/**": true
+  },
+  "clangd.fallbackFlags": []
+}

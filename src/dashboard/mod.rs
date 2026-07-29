@@ -185,7 +185,7 @@ pub const DASHBOARD_HTML: &str = r#"<!DOCTYPE html>
         let allowedCount = 0;
         let blockedCount = 0;
 
-        async fn fetchMetrics() {
+        async function fetchMetrics() {
             try {
                 const res = await fetch('/metrics');
                 if (!res.ok) return;
@@ -195,12 +195,17 @@ pub const DASHBOARD_HTML: &str = r#"<!DOCTYPE html>
                 let blocked = 0;
 
                 text.split('\n').forEach(line => {
-                    if (line.startsWith('surgeshield_requests_allowed_total')) {
-                        const parts = line.split(' ');
-                        allowed += parseInt(parts[parts.length - 1]) || 0;
-                    } else if (line.startsWith('surgeshield_requests_blocked_total')) {
-                        const parts = line.split(' ');
-                        blocked += parseInt(parts[parts.length - 1]) || 0;
+                    const trimmed = line.trim();
+                    if (!trimmed || trimmed.startsWith('#')) return;
+
+                    if (trimmed.includes('surgeshield_requests_allowed_total')) {
+                        const parts = trimmed.split(/\s+/);
+                        const val = parseInt(parts[parts.length - 1], 10);
+                        if (!isNaN(val)) allowed += val;
+                    } else if (trimmed.includes('surgeshield_requests_blocked_total')) {
+                        const parts = trimmed.split(/\s+/);
+                        const val = parseInt(parts[parts.length - 1], 10);
+                        if (!isNaN(val)) blocked += val;
                     }
                 });
 
