@@ -11,23 +11,31 @@
 
 ## 📌 Overview
 
-**SurgeShield** is an invisible, production-ready rate limiting middleware designed for modern high-concurrency web services, microservices, and API gateways built in Rust. It protects web applications against denial-of-service (DoS) attacks, brute-force exploits, and sudden traffic spikes without introducing garbage collection delays or global locks.
+**SurgeShield** is an invisible, production-ready rate limiting engine and observability stack designed for high-concurrency web services, microservices, and API gateways in Rust. It protects web applications against denial-of-service (DoS) attacks, brute-force exploits, and sudden traffic spikes without introducing garbage collection delays or global locks.
 
-By leveraging **zero-cost abstractions**, **DashMap** lock-free concurrent hash maps, **Prometheus OpenMetrics telemetry**, and **Tokio's async runtime**, SurgeShield handles tens of thousands of concurrent requests per second with sub-millisecond evaluation latency.
+By combining **DashMap** lock-free concurrent hash maps, **Prometheus OpenMetrics telemetry**, an **embedded live visual Web Dashboard**, and **Tokio's async runtime**, SurgeShield delivers sub-millisecond rate limit decisions and real-time observability.
 
 ---
 
 ## ✨ Key Features
 
-* 🚀 **High Throughput & Lock-Free State**: Built on top of `DashMap` for concurrent, non-blocking evaluation across multiple CPU cores.
-* 🧮 **Dual Algorithm Engines**:
+* 🚀 **High Throughput & Lock-Free State**: Built on `DashMap` for concurrent, non-blocking evaluation across all CPU cores.
+* 🧮 **Dual Rate Limiting Engines**:
   * **Token Bucket Algorithm**: Perfect for bursty traffic with smooth floating-point token replenishment.
   * **Sliding Window Counter**: Eliminates window-boundary burst exploits using weighted window estimation.
-* 🖥️ **Embedded Live Telemetry Dashboard (`GET /dashboard`)**: Zero-dependency, single-page dark-mode Web UI with live Chart.js graphs showing real-time RPS, allowed/blocked traffic breakdown, and evaluation latency.
-* 📊 **Prometheus Exporter (`GET /metrics`)**: Exposes standard OpenMetrics (`surgeshield_requests_allowed_total`, `surgeshield_requests_blocked_total`, `surgeshield_active_keys`, `surgeshield_evaluation_duration_seconds`).
+* 🖥️ **Embedded Live Telemetry Dashboard (`GET /dashboard`)**: Zero-dependency, single-page dark-mode Web UI featuring real-time Chart.js graphs showing live RPS, allowed/blocked traffic breakdown, and evaluation latency.
+* 📊 **Prometheus Metrics Exporter (`GET /metrics`)**: Exposes standard OpenMetrics format:
+  * `surgeshield_requests_allowed_total` (counter)
+  * `surgeshield_requests_blocked_total` (counter for 429 status)
+  * `surgeshield_active_keys` (gauge)
+  * `surgeshield_evaluation_duration_seconds` (histogram)
 * 📉 **1-Click Grafana Template**: Pre-built `dashboards/grafana_surgeshield.json` dashboard configuration ready for instant Grafana import.
-* 🔑 **Flexible Key Extraction Strategies**: Client IP (`X-Forwarded-For`, `X-Real-IP`), HTTP Headers (`Authorization`, `X-API-Key`), Route URI Path, and Composite keys.
-* 🧹 **Automated Background TTL Eviction**: Spawns a background worker (`tokio::spawn`) to sweep and purge inactive client states, preventing OOM memory leaks.
+* 🔑 **Flexible Key Extraction Strategies**:
+  * **Client IP Address** (Extracts automatically from `X-Forwarded-For`, `X-Real-IP`, or peer connection).
+  * **HTTP Headers** (Limit by `Authorization` tokens, `X-API-Key`, or custom headers).
+  * **Route URI Path** (Apply strict limits on sensitive endpoints like `/api/login`).
+  * **Composite Keys** (Combine IP + Route Path or User ID + Route Path).
+* 🧹 **Automated Background TTL Eviction**: Spawns a background worker (`tokio::spawn`) to sweep and purge inactive client states, preventing memory leaks over long runtimes.
 * 🌐 **Seamless Tower / Axum Middleware**: Integrates natively as a `Tower::Layer` in Axum, Hyper, or any Tower-compatible service stack.
 * 📜 **Standards-Compliant HTTP Headers**: Automatically injects `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, and `Retry-After` headers.
 
@@ -62,6 +70,19 @@ graph TD
 ---
 
 ## 🚀 Quick Start
+
+### 1. Add Dependency
+
+Add `rust_rate_limiter` to your `Cargo.toml`:
+
+```toml
+[dependencies]
+rust_rate_limiter = { git = "https://github.com/8ernity/SurgeShield.git" }
+tokio = { version = "1.38", features = ["full"] }
+axum = "0.7"
+```
+
+### 2. Integration Example
 
 ```rust
 use axum::{routing::get, Json, Router};
@@ -136,11 +157,35 @@ surgeshield_requests_allowed_total{key_id="127.0.0.1"} 42
 surgeshield_requests_blocked_total{key_id="127.0.0.1"} 8
 
 # HELP surgeshield_evaluation_duration_seconds Rate limit evaluation latency in seconds
-# TYPE surgeshield_evaluation_duration_seconds histogram
+# TYPE surgeshield_evaluation_duration_seconds summary
 ```
 
 ### 2. 1-Click Grafana Dashboard Import
 Import `dashboards/grafana_surgeshield.json` directly into Grafana to get instant visual panels for Allowed vs Blocked RPS, Active Keys Gauge, and Traffic Flow.
+
+---
+
+## 🧪 Testing
+
+Execute the test suite covering unit math, 100-thread concurrency, and Axum middleware integration:
+
+```bash
+cargo test
+```
+
+Run the live example server:
+
+```bash
+cargo run --example axum_server
+```
+
+Test requests in PowerShell:
+```powershell
+1..15 | ForEach-Object { 
+    try { (Invoke-WebRequest -Uri "http://127.0.0.1:3000/api/public" -UseBasicParsing).StatusCode } 
+    catch { $_.Exception.Response.StatusCode.value__ } 
+}
+```
 
 ---
 
@@ -151,6 +196,8 @@ D:\Projects\rust_rate_limiter/
 ├── Cargo.toml               # Project manifest & dependencies
 ├── README.md                # Project documentation
 ├── .gitignore               # Git build artifact exclusions
+├── .vscode/
+│   └── settings.json        # VS Code workspace exclusions
 ├── dashboards/
 │   └── grafana_surgeshield.json # 1-Click Grafana dashboard template
 ├── src/
