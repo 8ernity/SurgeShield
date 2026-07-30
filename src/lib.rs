@@ -1,8 +1,8 @@
 //! # SurgeShield Rate Limiter (`rust_rate_limiter`)
 //!
-//! A high-performance, asynchronous, lock-free rate limiter library, Prometheus metrics exporter, and Tower/Axum middleware in Rust.
+//! A high-performance, asynchronous, lock-free rate limiter library, Prometheus metrics exporter, Redis distributed store, and Tower/Axum middleware in Rust.
 //!
-//! ## Quick Example
+//! ## Quick Example (In-Memory)
 //! ```rust,no_run
 //! use rust_rate_limiter::{MemoryStore, RateLimiterLayer, KeyExtractor};
 //! use std::time::Duration;
@@ -25,7 +25,7 @@ pub use engine::{
     RateLimitDecision, EngineState, RateLimiterAlgorithm,
     TokenBucketEngine, TokenBucketState, SlidingWindowEngine, SlidingWindowState,
 };
-pub use store::{RateLimitStore, MemoryStore};
+pub use store::{RateLimitStore, MemoryStore, RedisStore};
 pub use config::KeyExtractor;
 pub use middleware::{RateLimiterLayer, RateLimiterService};
 pub use metrics::init_prometheus;

@@ -1,6 +1,8 @@
 pub mod memory;
+pub mod redis;
 
 pub use memory::MemoryStore;
+pub use redis::RedisStore;
 
 use async_trait::async_trait;
 use crate::engine::RateLimitDecision;
