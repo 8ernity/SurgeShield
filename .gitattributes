@@ -1,0 +1,3 @@
+# GitHub Linguist language detection settings
+scripts/*.lua linguist-detectable=true
+src/dashboard/index.html linguist-detectable=true
