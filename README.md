@@ -42,24 +42,40 @@ By combining **DashMap** lock-free in-memory storage, **Redis atomic Lua distrib
 
 ```mermaid
 graph TD
-    Client[Client Request] --> MW[SurgeShield Middleware Layer]
-    MW --> Metrics[Record Prometheus Telemetry]
-    MW --> KeyExt[Key Extractor]
+    Client[📱 Client Request] --> MW[🛡️ SurgeShield Middleware Layer]
+    MW --> Metrics[📊 Record Prometheus Telemetry]
+    MW --> KeyExt[🔑 Key Extractor]
     
-    KeyExt -->|Single-Instance Node| MemStore[MemoryStore / DashMap]
-    KeyExt -->|Multi-Node Cluster| RedisStore[RedisStore / Atomic Lua]
+    KeyExt -->|Single-Instance Node| MemStore[💾 MemoryStore / DashMap]
+    KeyExt -->|Multi-Node Cluster| RedisStore[⚡ RedisStore / Atomic Lua]
     
-    MemStore --> Engine{Rate Limit Engine}
+    MemStore --> Engine{🧮 Rate Limit Engine}
     RedisStore --> Engine
     
-    Engine -->|Quota Available| Pass[Allow Request - 200 OK + Inject X-RateLimit Headers]
-    Engine -->|Quota Exceeded| Reject[Block Request - 429 Too Many Requests + Retry-After]
+    Engine -->|Quota Available| Pass[✅ Allow Request - 200 OK]
+    Engine -->|Quota Exceeded| Reject[⛔ Block Request - 429 Rate Limited]
 
-    Pass --> AppRoute[Your Application Route Handler]
+    Pass --> AppRoute[🚀 Application Route Handler]
     Reject --> Client
 
-    Prometheus[Prometheus Server] -->|Scrapes GET /metrics| MetricsEndpoint[Prometheus Endpoint /metrics]
-    Browser[Web Browser] -->|Views GET /dashboard| UI[Embedded Telemetry Web UI]
+    Prometheus[🔥 Prometheus Server] -->|Scrapes GET /metrics| MetricsEndpoint[📈 Prometheus Endpoint /metrics]
+    Browser[🌐 Web Browser] -->|Views GET /dashboard| UI[🖥️ Embedded Telemetry Web UI]
+
+    classDef clientStyle fill:#2563eb,stroke:#1d4ed8,stroke-width:2px,color:#ffffff;
+    classDef mwStyle fill:#7c3aed,stroke:#6d28d9,stroke-width:2px,color:#ffffff;
+    classDef storeStyle fill:#0284c7,stroke:#0369a1,stroke-width:2px,color:#ffffff;
+    classDef engineStyle fill:#d97706,stroke:#b45309,stroke-width:2px,color:#ffffff;
+    classDef passStyle fill:#059669,stroke:#047857,stroke-width:2px,color:#ffffff;
+    classDef rejectStyle fill:#dc2626,stroke:#b91c1c,stroke-width:2px,color:#ffffff;
+    classDef obsStyle fill:#0891b2,stroke:#0e7490,stroke-width:2px,color:#ffffff;
+
+    class Client,Browser clientStyle;
+    class MW,KeyExt mwStyle;
+    class MemStore,RedisStore storeStyle;
+    class Engine engineStyle;
+    class Pass,AppRoute passStyle;
+    class Reject rejectStyle;
+    class Metrics,Prometheus,MetricsEndpoint,UI obsStyle;
 ```
 
 ---
