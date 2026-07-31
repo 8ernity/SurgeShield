@@ -9,20 +9,26 @@
         :root {
             --bg-color: #09090b;
             --card-bg: rgba(18, 18, 22, 0.75);
+            --card-hover-border: rgba(255, 255, 255, 0.2);
             --accent-green: #10b981;
+            --accent-green-bg: rgba(16, 185, 129, 0.12);
             --accent-red: #ef4444;
-            --accent-blue: #4a9eff;
-            --text-color: #f8fafc;
-            --text-muted: #94a3b8;
-            --border-color: rgba(255, 255, 255, 0.12);
+            --accent-red-bg: rgba(239, 68, 68, 0.12);
+            --accent-purple: #a855f7;
+            --accent-purple-bg: rgba(168, 85, 247, 0.12);
+            --accent-cyan: #06b6d4;
+            --accent-cyan-bg: rgba(6, 182, 212, 0.12);
+            --text-primary: #ffffff;
+            --text-muted: #a1a1aa;
+            --border-color: rgba(255, 255, 255, 0.08);
         }
         * { box-sizing: border-box; }
         body {
             margin: 0;
             font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
             background-color: var(--bg-color);
-            color: var(--text-color);
-            padding: 2rem;
+            color: var(--text-primary);
+            padding: 2.5rem 2rem;
             min-height: 100vh;
             overflow-x: hidden;
         }
@@ -46,27 +52,67 @@
             justify-content: space-between;
             align-items: center;
             border-bottom: 1px solid var(--border-color);
-            padding-bottom: 1rem;
-            margin-bottom: 2rem;
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            padding-bottom: 1.25rem;
+            margin-bottom: 2.5rem;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
         }
-        .header h1 {
-            margin: 0;
-            font-size: 1.8rem;
+        .brand {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
+            gap: 0.85rem;
         }
-        .badge {
-            background: rgba(16, 185, 129, 0.15);
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(168, 85, 247, 0.2));
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #a855f7;
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.25);
+        }
+        .brand-title h1 {
+            margin: 0;
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: linear-gradient(to right, #ffffff, #a1a1aa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .brand-title p {
+            margin: 0.2rem 0 0 0;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        .status-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(16, 185, 129, 0.1);
             color: var(--accent-green);
-            padding: 0.35rem 0.85rem;
+            padding: 0.45rem 1rem;
             border-radius: 9999px;
             font-size: 0.85rem;
-            font-weight: 500;
-            border: 1px solid rgba(16, 185, 129, 0.4);
-            box-shadow: 0 0 12px rgba(16, 185, 129, 0.2);
+            font-weight: 600;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            box-shadow: 0 0 16px rgba(16, 185, 129, 0.2);
+        }
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--accent-green);
+            box-shadow: 0 0 10px var(--accent-green);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
         }
         .grid {
             display: grid;
@@ -77,31 +123,72 @@
         .card {
             background-color: var(--card-bg);
             border: 1px solid var(--border-color);
-            border-radius: 0.85rem;
+            border-radius: 1rem;
             padding: 1.5rem;
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-            transition: border-color 0.2s ease, transform 0.2s ease;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
         .card:hover {
-            border-color: rgba(74, 158, 255, 0.4);
-            transform: translateY(-2px);
+            border-color: var(--card-hover-border);
+            transform: translateY(-4px);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
         }
-        .card h3 {
-            margin: 0 0 0.5rem 0;
-            font-size: 0.85rem;
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+        .icon-box {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .icon-box-green {
+            background: var(--accent-green-bg);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: var(--accent-green);
+        }
+        .icon-box-red {
+            background: var(--accent-red-bg);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: var(--accent-red);
+        }
+        .icon-box-purple {
+            background: var(--accent-purple-bg);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            color: var(--accent-purple);
+        }
+        .icon-box-cyan {
+            background: var(--accent-cyan-bg);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            color: var(--accent-cyan);
+        }
+        .card-title-box h3 {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .card-title-box p {
+            margin: 0.2rem 0 0 0;
+            font-size: 0.8rem;
             color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
         }
-        .card .stat {
-            font-size: 2.3rem;
+        .stat-value {
+            font-size: 2.4rem;
             font-weight: 700;
+            letter-spacing: -0.03em;
         }
-        .stat-green { color: var(--accent-green); text-shadow: 0 0 16px rgba(16, 185, 129, 0.3); }
-        .stat-red { color: var(--accent-red); text-shadow: 0 0 16px rgba(239, 68, 68, 0.3); }
-        .stat-blue { color: var(--accent-blue); text-shadow: 0 0 16px rgba(74, 158, 255, 0.3); }
+        .stat-green { color: var(--accent-green); text-shadow: 0 0 20px rgba(16, 185, 129, 0.3); }
+        .stat-red { color: var(--accent-red); text-shadow: 0 0 20px rgba(239, 68, 68, 0.3); }
+        .stat-purple { color: var(--accent-purple); text-shadow: 0 0 20px rgba(168, 85, 247, 0.3); }
         .chart-container {
             position: relative;
             height: 320px;
@@ -122,34 +209,105 @@
 
     <div class="dashboard-container">
         <div class="header">
-            <h1>🛡️ SurgeShield Telemetry Dashboard</h1>
-            <span class="badge">● Live Observability</span>
+            <div class="brand">
+                <div class="brand-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                </div>
+                <div class="brand-title">
+                    <h1>SurgeShield Telemetry</h1>
+                    <p>Real-time Async Rate Limiter & Observability Suite</p>
+                </div>
+            </div>
+            <div class="status-pill">
+                <div class="pulse-dot"></div>
+                <span>Live Observability</span>
+            </div>
         </div>
 
         <div class="grid">
+            <!-- Card 1: Allowed Requests -->
             <div class="card">
-                <h3>Allowed Requests (200 OK)</h3>
-                <div class="stat stat-green" id="stat-allowed">0</div>
+                <div class="card-header">
+                    <div class="icon-box icon-box-green">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"/>
+                        </svg>
+                    </div>
+                    <div class="card-title-box">
+                        <h3>Allowed Requests</h3>
+                        <p>HTTP 200 OK Status</p>
+                    </div>
+                </div>
+                <div class="stat-value stat-green" id="stat-allowed">0</div>
             </div>
+
+            <!-- Card 2: Blocked Requests -->
             <div class="card">
-                <h3>Blocked Requests (429 Too Many Requests)</h3>
-                <div class="stat stat-red" id="stat-blocked">0</div>
+                <div class="card-header">
+                    <div class="icon-box icon-box-red">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            <line x1="12" y1="8" x2="12" y2="12"/>
+                            <line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                    </div>
+                    <div class="card-title-box">
+                        <h3>Blocked Requests</h3>
+                        <p>HTTP 429 Rate Limited</p>
+                    </div>
+                </div>
+                <div class="stat-value stat-red" id="stat-blocked">0</div>
             </div>
+
+            <!-- Card 3: Evaluation Latency -->
             <div class="card">
-                <h3>Avg Evaluation Latency</h3>
-                <div class="stat stat-blue" id="stat-latency">&lt; 0.1 ms</div>
+                <div class="card-header">
+                    <div class="icon-box icon-box-purple">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                        </svg>
+                    </div>
+                    <div class="card-title-box">
+                        <h3>Evaluation Speed</h3>
+                        <p>Avg Decision Latency</p>
+                    </div>
+                </div>
+                <div class="stat-value stat-purple" id="stat-latency">&lt; 0.1 ms</div>
             </div>
         </div>
 
         <div class="charts-grid">
             <div class="card">
-                <h3>Real-Time Traffic Flow (Requests / sec)</h3>
+                <div class="card-header">
+                    <div class="icon-box icon-box-cyan">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                        </svg>
+                    </div>
+                    <div class="card-title-box">
+                        <h3>Real-Time Traffic Flow</h3>
+                        <p>Requests per second throughput</p>
+                    </div>
+                </div>
                 <div class="chart-container">
                     <canvas id="trafficChart"></canvas>
                 </div>
             </div>
             <div class="card">
-                <h3>Traffic Distribution</h3>
+                <div class="card-header">
+                    <div class="icon-box icon-box-green">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21.21 15.89A10 10 0 1 1 8 2.83"/>
+                            <path d="M22 12A10 10 0 0 0 12 2v10z"/>
+                        </svg>
+                    </div>
+                    <div class="card-title-box">
+                        <h3>Traffic Ratio</h3>
+                        <p>Allowed vs Blocked distribution</p>
+                    </div>
+                </div>
                 <div class="chart-container">
                     <canvas id="ratioChart"></canvas>
                 </div>
