@@ -17,7 +17,7 @@
             --accent-cyan: #22d3ee;
             --accent-cyan-bg: rgba(34, 211, 238, 0.15);
             --text-primary: #ffffff;
-            --text-muted: #94a3b8;
+            --text-muted: #cbd5e1;
         }
         * { box-sizing: border-box; }
         body {
@@ -51,12 +51,12 @@
             justify-content: center;
             align-items: center;
             font-family: 'Courier New', Courier, monospace;
-            font-size: 1.15rem;
+            font-size: 0.62rem;
             user-select: none;
             
-            opacity: calc(0.08 + var(--intensity) * 0.92);
-            color: hsl(120, 100%, calc(45% + var(--intensity) * 55%));
-            text-shadow: 0 0 calc(var(--intensity) * 15px) hsl(120, 100%, 50%);
+            opacity: calc(0.015 + var(--intensity) * 0.985);
+            color: hsl(120, 100%, calc(20% + var(--intensity) * 80%));
+            text-shadow: 0 0 calc(var(--intensity) * 12px) hsl(120, 100%, 50%);
             transform: scale(calc(1 + var(--intensity) * 0.2));
             will-change: transform, color, opacity;
         }
@@ -80,23 +80,23 @@
             pointer-events: auto;
         }
 
-        /* 100% Crystal Clear Refractive Glass Header */
+        /* Ultra Crystal Clear Liquid Glass Header */
         .header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             padding: 1.25rem 1.75rem;
             margin-bottom: 2.5rem;
-            background: rgba(4, 12, 4, 0.4);
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            border-top: 1.8px solid rgba(255, 255, 255, 0.75);
-            border-left: 1.8px solid rgba(255, 255, 255, 0.55);
+            background: rgba(255, 255, 255, 0.006);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-top: 1.8px solid rgba(255, 255, 255, 0.85);
+            border-left: 1.8px solid rgba(255, 255, 255, 0.65);
             border-radius: 20px;
             box-shadow: 
-                inset 0 1.5px 2px 0 rgba(255, 255, 255, 0.85),
+                inset 0 1.5px 2px 0 rgba(255, 255, 255, 0.95),
                 inset 0 3px 8px 0 rgba(255, 255, 255, 0.2),
-                inset 0 -1px 2px 0 rgba(0, 0, 0, 0.6),
-                0 12px 32px 0 rgba(0, 0, 0, 0.6);
+                inset 0 -1px 2px 0 rgba(0, 0, 0, 0.5),
+                0 12px 32px 0 rgba(0, 0, 0, 0.5);
         }
         .brand {
             display: flex;
@@ -168,33 +168,33 @@
             margin-bottom: 2rem;
         }
 
-        /* 100% Crystal Clear Refractive Glass Cards */
+        /* 100% Ultra Crystal Clear Refractive Glass Cards */
         .card {
-            background: rgba(4, 12, 4, 0.35);
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            border-top: 1.8px solid rgba(255, 255, 255, 0.8);
-            border-left: 1.8px solid rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.005);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-top: 1.8px solid rgba(255, 255, 255, 0.85);
+            border-left: 1.8px solid rgba(255, 255, 255, 0.65);
             border-right: 1px solid rgba(255, 255, 255, 0.18);
             border-bottom: 1px solid rgba(255, 255, 255, 0.12);
             box-shadow: 
-                inset 0 1.5px 2px 0 rgba(255, 255, 255, 0.9), 
-                inset 0 3px 8px 0 rgba(255, 255, 255, 0.25), 
-                inset 0 -1px 2px 0 rgba(0, 0, 0, 0.6),
-                0 12px 40px 0 rgba(0, 0, 0, 0.6);
+                inset 0 1.5px 2px 0 rgba(255, 255, 255, 0.95), 
+                inset 0 3px 8px 0 rgba(255, 255, 255, 0.22), 
+                inset 0 -1px 2px 0 rgba(0, 0, 0, 0.5),
+                0 12px 40px 0 rgba(0, 0, 0, 0.5);
             border-radius: 24px;
             padding: 1.5rem;
-            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1), background 0.25s ease;
         }
 
         .card:hover {
-            background: rgba(16, 185, 129, 0.04);
+            background: rgba(255, 255, 255, 0.02);
             border-top: 2px solid rgba(255, 255, 255, 0.98);
-            border-left: 2px solid rgba(255, 255, 255, 0.8);
+            border-left: 2px solid rgba(255, 255, 255, 0.85);
             box-shadow: 
                 inset 0 2px 3px 0 rgba(255, 255, 255, 0.98), 
                 inset 0 4px 12px 0 rgba(255, 255, 255, 0.35), 
-                inset 0 -1px 2px 0 rgba(0, 0, 0, 0.6),
-                0 20px 50px 0 rgba(0, 0, 0, 0.7);
+                inset 0 -1px 2px 0 rgba(0, 0, 0, 0.5),
+                0 20px 50px 0 rgba(0, 0, 0, 0.6);
             transform: translateY(-5px);
         }
 
@@ -387,7 +387,7 @@
         </div>
     </div>
 
-    <!-- Apple-Style Liquid Glass Refraction Engine (UNTOUCHED & UNCHANGED) -->
+    <!-- Apple-Style Liquid Glass Refraction Engine (from nebula-map) -->
     <script>
     (function (global) {
         "use strict";
@@ -535,7 +535,7 @@
     })(window);
     </script>
 
-    <!-- Ultra-Optimized 60FPS Cyber Matrix Tile Grid Script -->
+    <!-- Ultra-Dense High-Count Cyber Matrix Tile Grid Script -->
     <script>
     (function() {
         const grid = document.getElementById('tiles');
@@ -543,7 +543,7 @@
 
         const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789<>/?;:"[]{}\\|!@#$%^&*()_+-=';
         let tilesList = [];
-        let tilePositions = []; // Pre-cached tile center coordinates
+        let tilePositions = [];
         let mouseX = -9999;
         let mouseY = -9999;
         let isTicking = false;
@@ -567,7 +567,7 @@
             tilesList = [];
             tilePositions = [];
             
-            const size = 60;
+            const size = 22; // Ultra small tile size for high-density matrix rain
             const columns = Math.floor(window.innerWidth / size);
             const rows = Math.floor(window.innerHeight / size);
             
@@ -582,7 +582,6 @@
                 tilesList.push(tile);
             }
 
-            // Cache tile positions once during grid creation to eliminate layout thrashing
             requestAnimationFrame(() => {
                 tilePositions = tilesList.map(tile => {
                     const rect = tile.getBoundingClientRect();
@@ -596,7 +595,7 @@
         }
 
         function updateTileIntensities() {
-            const radius = window.innerWidth / 4;
+            const radius = Math.min(window.innerWidth / 8, 150);
             const radiusSq = radius * radius;
 
             for (let i = 0; i < tilesList.length; i++) {
@@ -613,8 +612,7 @@
                     intensity = Math.max(0, 1 - distance / radius);
                 }
 
-                // Only touch DOM if intensity changed significantly
-                if (Math.abs(intensity - pos.lastIntensity) > 0.02) {
+                if (Math.abs(intensity - pos.lastIntensity) > 0.03) {
                     pos.lastIntensity = intensity;
                     tilesList[i].style.setProperty('--intensity', intensity.toFixed(2));
                 }
@@ -638,7 +636,7 @@
         
         createGrid();
 
-        // Apply untouched Apple-style liquidGlass refraction!
+        // Apply liquidGlass refraction!
         window.addEventListener('DOMContentLoaded', () => {
             document.querySelectorAll('.card, .header').forEach(el => {
                 liquidGlass(el, { scale: -85, chroma: 6, border: 0.07, mapBlur: 10, blur: 0, saturate: 1.8 });
