@@ -7,25 +7,22 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
-            --bg-color: #09090b;
-            --card-bg: rgba(18, 18, 22, 0.75);
-            --card-hover-border: rgba(255, 255, 255, 0.2);
+            --bg-color: #060608;
             --accent-green: #10b981;
-            --accent-green-bg: rgba(16, 185, 129, 0.12);
+            --accent-green-bg: rgba(16, 185, 129, 0.15);
             --accent-red: #ef4444;
-            --accent-red-bg: rgba(239, 68, 68, 0.12);
-            --accent-purple: #a855f7;
-            --accent-purple-bg: rgba(168, 85, 247, 0.12);
-            --accent-cyan: #06b6d4;
-            --accent-cyan-bg: rgba(6, 182, 212, 0.12);
+            --accent-red-bg: rgba(239, 68, 68, 0.15);
+            --accent-purple: #c084fc;
+            --accent-purple-bg: rgba(192, 132, 252, 0.15);
+            --accent-cyan: #22d3ee;
+            --accent-cyan-bg: rgba(34, 211, 238, 0.15);
             --text-primary: #ffffff;
-            --text-muted: #a1a1aa;
-            --border-color: rgba(255, 255, 255, 0.08);
+            --text-muted: #cbd5e1;
         }
         * { box-sizing: border-box; }
         body {
             margin: 0;
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            font-family: 'Outfit', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             background-color: var(--bg-color);
             color: var(--text-primary);
             padding: 2.5rem 2rem;
@@ -47,15 +44,24 @@
             max-width: 1280px;
             margin: 0 auto;
         }
+
+        /* 100% Crystal Clear Liquid Glass Header */
         .header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 1.25rem;
+            padding: 1.25rem 1.75rem;
             margin-bottom: 2.5rem;
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+            background: rgba(255, 255, 255, 0.015);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-top: 1.8px solid rgba(255, 255, 255, 0.75);
+            border-left: 1.8px solid rgba(255, 255, 255, 0.55);
+            border-radius: 20px;
+            box-shadow: 
+                inset 0 1.5px 2px 0 rgba(255, 255, 255, 0.85),
+                inset 0 3px 8px 0 rgba(255, 255, 255, 0.2),
+                inset 0 -1px 2px 0 rgba(0, 0, 0, 0.6),
+                0 12px 32px 0 rgba(0, 0, 0, 0.5);
         }
         .brand {
             display: flex;
@@ -65,21 +71,24 @@
         .brand-icon {
             width: 44px;
             height: 44px;
-            border-radius: 12px;
-            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(168, 85, 247, 0.2));
-            border: 1px solid rgba(168, 85, 247, 0.4);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-top: 1px solid rgba(255, 255, 255, 0.8);
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #a855f7;
-            box-shadow: 0 0 20px rgba(168, 85, 247, 0.25);
+            color: #c084fc;
+            box-shadow: 
+                inset 0 1px 2px 0 rgba(255, 255, 255, 0.8),
+                0 0 24px rgba(192, 132, 252, 0.4);
         }
         .brand-title h1 {
             margin: 0;
             font-size: 1.75rem;
             font-weight: 700;
             letter-spacing: -0.02em;
-            background: linear-gradient(to right, #ffffff, #a1a1aa);
+            background: linear-gradient(to right, #ffffff, #cbd5e1);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
@@ -92,14 +101,17 @@
             display: flex;
             align-items: center;
             gap: 0.5rem;
-            background: rgba(16, 185, 129, 0.1);
+            background: rgba(16, 185, 129, 0.15);
             color: var(--accent-green);
-            padding: 0.45rem 1rem;
-            border-radius: 9999px;
+            padding: 0.5rem 1.1rem;
+            border-radius: 999px;
             font-size: 0.85rem;
             font-weight: 600;
-            border: 1px solid rgba(16, 185, 129, 0.3);
-            box-shadow: 0 0 16px rgba(16, 185, 129, 0.2);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            border-top: 1px solid rgba(16, 185, 129, 0.8);
+            box-shadow: 
+                inset 0 1px 2px 0 rgba(255, 255, 255, 0.5),
+                0 0 20px rgba(16, 185, 129, 0.3);
         }
         .pulse-dot {
             width: 8px;
@@ -120,56 +132,80 @@
             gap: 1.5rem;
             margin-bottom: 2rem;
         }
+
+        /* 100% Crystal Clear Liquid Glass Cards (No Blur, Full Refraction) */
         .card {
-            background-color: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 1rem;
+            background: rgba(255, 255, 255, 0.012);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-top: 1.8px solid rgba(255, 255, 255, 0.8);
+            border-left: 1.8px solid rgba(255, 255, 255, 0.6);
+            border-right: 1px solid rgba(255, 255, 255, 0.18);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 
+                inset 0 1.5px 2px 0 rgba(255, 255, 255, 0.9), 
+                inset 0 3px 8px 0 rgba(255, 255, 255, 0.25), 
+                inset 0 -1px 2px 0 rgba(0, 0, 0, 0.6),
+                0 12px 40px 0 rgba(0, 0, 0, 0.5);
+            border-radius: 24px;
             padding: 1.5rem;
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
+
         .card:hover {
-            border-color: var(--card-hover-border);
-            transform: translateY(-4px);
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+            background: rgba(255, 255, 255, 0.035);
+            border-top: 2px solid rgba(255, 255, 255, 0.98);
+            border-left: 2px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 
+                inset 0 2px 3px 0 rgba(255, 255, 255, 0.98), 
+                inset 0 4px 12px 0 rgba(255, 255, 255, 0.35), 
+                inset 0 -1px 2px 0 rgba(0, 0, 0, 0.6),
+                0 20px 50px 0 rgba(0, 0, 0, 0.7);
+            transform: translateY(-5px);
         }
+
         .card-header {
             display: flex;
             align-items: center;
             gap: 1rem;
             margin-bottom: 1.25rem;
         }
+
         .icon-box {
             width: 46px;
             height: 46px;
-            border-radius: 12px;
+            border-radius: 14px;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            box-shadow: inset 0 1px 2px 0 rgba(255, 255, 255, 0.6);
         }
+
         .icon-box-green {
             background: var(--accent-green-bg);
-            border: 1px solid rgba(16, 185, 129, 0.3);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            border-top: 1.2px solid rgba(16, 185, 129, 0.8);
             color: var(--accent-green);
         }
         .icon-box-red {
             background: var(--accent-red-bg);
-            border: 1px solid rgba(239, 68, 68, 0.3);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            border-top: 1.2px solid rgba(239, 68, 68, 0.8);
             color: var(--accent-red);
         }
         .icon-box-purple {
             background: var(--accent-purple-bg);
-            border: 1px solid rgba(168, 85, 247, 0.3);
+            border: 1px solid rgba(192, 132, 252, 0.4);
+            border-top: 1.2px solid rgba(192, 132, 252, 0.8);
             color: var(--accent-purple);
         }
         .icon-box-cyan {
             background: var(--accent-cyan-bg);
-            border: 1px solid rgba(6, 182, 212, 0.3);
+            border: 1px solid rgba(34, 211, 238, 0.4);
+            border-top: 1.2px solid rgba(34, 211, 238, 0.8);
             color: var(--accent-cyan);
         }
+
         .card-title-box h3 {
             margin: 0;
             font-size: 1.05rem;
@@ -182,13 +218,13 @@
             color: var(--text-muted);
         }
         .stat-value {
-            font-size: 2.4rem;
+            font-size: 2.5rem;
             font-weight: 700;
             letter-spacing: -0.03em;
         }
-        .stat-green { color: var(--accent-green); text-shadow: 0 0 20px rgba(16, 185, 129, 0.3); }
-        .stat-red { color: var(--accent-red); text-shadow: 0 0 20px rgba(239, 68, 68, 0.3); }
-        .stat-purple { color: var(--accent-purple); text-shadow: 0 0 20px rgba(168, 85, 247, 0.3); }
+        .stat-green { color: var(--accent-green); text-shadow: 0 0 24px rgba(16, 185, 129, 0.4); }
+        .stat-red { color: var(--accent-red); text-shadow: 0 0 24px rgba(239, 68, 68, 0.4); }
+        .stat-purple { color: var(--accent-purple); text-shadow: 0 0 24px rgba(192, 132, 252, 0.4); }
         .chart-container {
             position: relative;
             height: 320px;
@@ -315,6 +351,155 @@
         </div>
     </div>
 
+    <!-- Apple-Style Liquid Glass Refraction Engine (from nebula-map) -->
+    <script>
+    (function (global) {
+        "use strict";
+        const SVG_NS = "http://www.w3.org/2000/svg";
+        let uid = 0;
+        let svgDefs = null;
+
+        function ensureDefs() {
+            if (svgDefs) return svgDefs;
+            const svg = document.createElementNS(SVG_NS, "svg");
+            svg.setAttribute("width", "0");
+            svg.setAttribute("height", "0");
+            svg.setAttribute("aria-hidden", "true");
+            svg.style.position = "absolute";
+            svgDefs = document.createElementNS(SVG_NS, "defs");
+            svg.appendChild(svgDefs);
+            document.body.appendChild(svg);
+            return svgDefs;
+        }
+
+        function makeMap(w, h, radius, border, mapBlur) {
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+
+            const gx = ctx.createLinearGradient(0, 0, w, 0);
+            gx.addColorStop(0, "rgb(0,0,0)");
+            gx.addColorStop(1, "rgb(255,0,0)");
+            ctx.fillStyle = gx;
+            ctx.fillRect(0, 0, w, h);
+
+            const gy = ctx.createLinearGradient(0, 0, 0, h);
+            gy.addColorStop(0, "rgb(0,0,0)");
+            gy.addColorStop(1, "rgb(0,0,255)");
+            ctx.globalCompositeOperation = "difference";
+            ctx.fillStyle = gy;
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.globalCompositeOperation = "source-over";
+            const inset = border * Math.min(w, h);
+            ctx.filter = "blur(" + mapBlur + "px)";
+            ctx.fillStyle = "rgba(128,128,128,0.95)";
+            ctx.beginPath();
+            ctx.roundRect(inset, inset, w - inset * 2, h - inset * 2, Math.max(radius - inset, 2));
+            ctx.fill();
+            ctx.filter = "none";
+            return canvas.toDataURL();
+        }
+
+        function buildFilter(id, scales) {
+            const filter = document.createElementNS(SVG_NS, "filter");
+            filter.setAttribute("id", id);
+            filter.setAttribute("x", "0");
+            filter.setAttribute("y", "0");
+            filter.setAttribute("width", "100%");
+            filter.setAttribute("height", "100%");
+            filter.setAttribute("color-interpolation-filters", "sRGB");
+
+            const feImage = document.createElementNS(SVG_NS, "feImage");
+            feImage.setAttribute("x", "0");
+            feImage.setAttribute("y", "0");
+            feImage.setAttribute("result", "map");
+            feImage.setAttribute("preserveAspectRatio", "none");
+            filter.appendChild(feImage);
+
+            const keep = [
+                "1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0",
+                "0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0",
+                "0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0",
+            ];
+            const channels = [];
+            for (let i = 0; i < 3; i++) {
+                const disp = document.createElementNS(SVG_NS, "feDisplacementMap");
+                disp.setAttribute("in", "SourceGraphic");
+                disp.setAttribute("in2", "map");
+                disp.setAttribute("scale", scales[i]);
+                disp.setAttribute("xChannelSelector", "R");
+                disp.setAttribute("yChannelSelector", "B");
+                disp.setAttribute("result", "d" + i);
+                filter.appendChild(disp);
+
+                const cm = document.createElementNS(SVG_NS, "feColorMatrix");
+                cm.setAttribute("in", "d" + i);
+                cm.setAttribute("type", "matrix");
+                cm.setAttribute("values", keep[i]);
+                cm.setAttribute("result", "c" + i);
+                filter.appendChild(cm);
+                channels.push("c" + i);
+            }
+
+            const blend1 = document.createElementNS(SVG_NS, "feBlend");
+            blend1.setAttribute("in", channels[0]);
+            blend1.setAttribute("in2", channels[1]);
+            blend1.setAttribute("mode", "screen");
+            blend1.setAttribute("result", "c01");
+            filter.appendChild(blend1);
+
+            const blend2 = document.createElementNS(SVG_NS, "feBlend");
+            blend2.setAttribute("in", "c01");
+            blend2.setAttribute("in2", channels[2]);
+            blend2.setAttribute("mode", "screen");
+            filter.appendChild(blend2);
+
+            ensureDefs().appendChild(filter);
+            return { filter, feImage };
+        }
+
+        function liquidGlass(el, opts) {
+            const o = Object.assign(
+                { scale: -85, chroma: 6, border: 0.07, mapBlur: 10, blur: 0, saturate: 1.8 },
+                opts
+            );
+
+            const id = "lg-filter-" + (++uid);
+            const scales = [o.scale, o.scale + o.chroma, o.scale + 2 * o.chroma];
+            const parts = buildFilter(id, scales);
+
+            function refresh() {
+                const w = el.offsetWidth;
+                const h = el.offsetHeight;
+                if (!w || !h) return;
+                parts.feImage.setAttribute("href", makeMap(w, h, 24, o.border, o.mapBlur));
+                parts.feImage.setAttribute("width", w);
+                parts.feImage.setAttribute("height", h);
+            }
+
+            refresh();
+            const className = "lg-active-" + uid;
+            el.classList.add(className);
+
+            const styleTag = document.createElement("style");
+            // blur: 0px ensures ZERO BLUR, 100% CLEAR glass with active SVG optical refraction!
+            styleTag.textContent = "." + className + " { backdrop-filter: url(#" + id + ") saturate(" + o.saturate + ") !important; -webkit-backdrop-filter: url(#" + id + ") saturate(" + o.saturate + ") !important; }";
+            document.head.appendChild(styleTag);
+
+            let timer = null;
+            const ro = new ResizeObserver(function () {
+                clearTimeout(timer);
+                timer = setTimeout(refresh, 120);
+            });
+            ro.observe(el);
+        }
+
+        global.liquidGlass = liquidGlass;
+    })(window);
+    </script>
+
     <!-- Kinetic Grid Canvas Engine -->
     <script>
         (function() {
@@ -329,9 +514,9 @@
             const DOT_SPACING = 28;
             const LERP_SPEED = 0.08;
 
-            const LINE_BASE = { r: 255, g: 255, b: 255, a: 0.13 };
-            const NODE_BASE_RADIUS = 1.8;
-            const NODE_ACTIVE_RADIUS = 3.2;
+            const LINE_BASE = { r: 255, g: 255, b: 255, a: 0.25 };
+            const NODE_BASE_RADIUS = 2.0;
+            const NODE_ACTIVE_RADIUS = 3.6;
 
             let W = window.innerWidth;
             let H = window.innerHeight;
@@ -419,15 +604,15 @@
                 ctx.clearRect(0, 0, W, H);
 
                 // Dark base background
-                ctx.fillStyle = "#09090b";
+                ctx.fillStyle = "#060608";
                 ctx.fillRect(0, 0, W, H);
 
                 // Static dot texture
-                ctx.fillStyle = "rgba(255,255,255,0.05)";
+                ctx.fillStyle = "rgba(255,255,255,0.08)";
                 for (let x = DOT_SPACING / 2; x < W; x += DOT_SPACING) {
                     for (let y = DOT_SPACING / 2; y < H; y += DOT_SPACING) {
                         ctx.beginPath();
-                        ctx.arc(x, y, 0.7, 0, Math.PI * 2);
+                        ctx.arc(x, y, 0.8, 0, Math.PI * 2);
                         ctx.fill();
                     }
                 }
@@ -442,7 +627,7 @@
                 }
 
                 const theme = {
-                    lineActive: { r: 74, g: 158, b: 255, a: 0.9 },
+                    lineActive: { r: 74, g: 158, b: 255, a: 0.95 },
                     nodeActive: { r: 74, g: 158, b: 255, a: 1.0 },
                     glow: "74,158,255",
                     ripple: "100,180,255"
@@ -474,7 +659,7 @@
                     ctx.moveTo(p1.x, p1.y);
                     ctx.lineTo(p2.x, p2.y);
                     ctx.strokeStyle = lerpColor(LINE_BASE, theme.lineActive, t);
-                    ctx.lineWidth = lerpN(0.8, 1.5, t);
+                    ctx.lineWidth = lerpN(1.0, 1.8, t);
                     ctx.stroke();
                 };
 
@@ -501,7 +686,7 @@
                         if (t > 0.3) {
                             const glowR = r + lerpN(0, 6, (t - 0.3) / 0.7);
                             const grd = ctx.createRadialGradient(p.x, p.y, r * 0.5, p.x, p.y, glowR);
-                            grd.addColorStop(0, `rgba(${theme.glow},${(t * 0.3).toFixed(3)})`);
+                            grd.addColorStop(0, `rgba(${theme.glow},${(t * 0.35).toFixed(3)})`);
                             grd.addColorStop(1, `rgba(${theme.glow},0)`);
                             ctx.beginPath();
                             ctx.arc(p.x, p.y, glowR, 0, Math.PI * 2);
@@ -511,7 +696,7 @@
 
                         ctx.beginPath();
                         ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-                        ctx.fillStyle = lerpColor({ r: 255, g: 255, b: 255, a: 0.2 }, theme.nodeActive, t);
+                        ctx.fillStyle = lerpColor({ r: 255, g: 255, b: 255, a: 0.3 }, theme.nodeActive, t);
                         ctx.fill();
                     }
                 }
@@ -521,8 +706,8 @@
                     const safeRadius = Math.max(0, r.radius);
                     ctx.beginPath();
                     ctx.arc(r.x, r.y, safeRadius, 0, Math.PI * 2);
-                    ctx.strokeStyle = `rgba(${theme.ripple},${(r.opacity * 0.28).toFixed(3)})`;
-                    ctx.lineWidth = 1.5;
+                    ctx.strokeStyle = `rgba(${theme.ripple},${(r.opacity * 0.35).toFixed(3)})`;
+                    ctx.lineWidth = 1.8;
                     ctx.stroke();
                 }
             }
@@ -534,6 +719,13 @@
                 rafId = requestAnimationFrame(animate);
             }
             rafId = requestAnimationFrame(animate);
+
+            // Apply liquidGlass displacement map refraction to header and cards!
+            window.addEventListener('DOMContentLoaded', () => {
+                document.querySelectorAll('.card, .header').forEach(el => {
+                    liquidGlass(el, { scale: -85, chroma: 6, border: 0.07, mapBlur: 10, blur: 0, saturate: 1.8 });
+                });
+            });
         })();
     </script>
 
@@ -573,8 +765,8 @@
                 responsive: true,
                 maintainAspectRatio: false,
                 scales: {
-                    x: { grid: { color: 'rgba(255,255,255,0.08)' }, ticks: { color: '#94a3b8' } },
-                    y: { grid: { color: 'rgba(255,255,255,0.08)' }, ticks: { color: '#94a3b8' }, beginAtZero: true }
+                    x: { grid: { color: 'rgba(255,255,255,0.08)' }, ticks: { color: '#cbd5e1' } },
+                    y: { grid: { color: 'rgba(255,255,255,0.08)' }, ticks: { color: '#cbd5e1' }, beginAtZero: true }
                 },
                 plugins: { legend: { labels: { color: '#f8fafc' } } }
             }
