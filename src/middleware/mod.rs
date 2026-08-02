@@ -11,6 +11,7 @@ use tower_layer::Layer;
 use tower_service::Service;
 
 use crate::config::KeyExtractor;
+use crate::jail::JailManager;
 use crate::middleware::headers::inject_rate_limit_headers;
 use crate::store::RateLimitStore;
 
@@ -19,6 +20,7 @@ use crate::store::RateLimitStore;
 pub struct RateLimiterLayer {
     store: Arc<dyn RateLimitStore>,
     key_extractor: KeyExtractor,
+    jail: Option<JailManager>,
 }
 
 impl RateLimiterLayer {
@@ -27,7 +29,19 @@ impl RateLimiterLayer {
         Self {
             store: Arc::new(store),
             key_extractor,
+            jail: None,
         }
+    }
+
+    /// Enable dynamic IP blacklisting and jail policy
+    pub fn with_jail(mut self, jail: JailManager) -> Self {
+        self.jail = Some(jail);
+        self
+    }
+
+    /// Enable default dynamic IP blacklisting (5 consecutive 429s -> 60s ban)
+    pub fn with_default_jail(self) -> Self {
+        self.with_jail(JailManager::default_manager())
     }
 }
 
@@ -39,6 +53,7 @@ impl<S> Layer<S> for RateLimiterLayer {
             inner,
             store: Arc::clone(&self.store),
             key_extractor: self.key_extractor.clone(),
+            jail: self.jail.clone(),
         }
     }
 }
@@ -49,6 +64,7 @@ pub struct RateLimiterService<S> {
     inner: S,
     store: Arc<dyn RateLimitStore>,
     key_extractor: KeyExtractor,
+    jail: Option<JailManager>,
 }
 
 impl<S, ReqBody, ResBody> Service<Request<ReqBody>> for RateLimiterService<S>
@@ -71,10 +87,33 @@ where
         let mut inner = self.inner.clone();
         let store = Arc::clone(&self.store);
         let key_extractor = self.key_extractor.clone();
+        let jail = self.jail.clone();
 
         Box::pin(async move {
             let key = key_extractor.extract(&req).unwrap_or_else(|| "unknown".to_string());
 
+            // 1. Check if key is currently jailed (banned)
+            if let Some(ref jail_mgr) = jail {
+                if let Some(remaining) = jail_mgr.is_jailed(&key) {
+                    crate::metrics::record_jailed(&key);
+                    let ban_secs = remaining.as_secs().max(1);
+                    let json_payload = serde_json::json!({
+                        "error": "Forbidden",
+                        "message": format!("Client key '{}' is currently jailed due to repeated rate-limit violations. Retry after {} seconds.", key, ban_secs),
+                        "jail_remaining_secs": ban_secs
+                    }).to_string();
+
+                    let response = Response::builder()
+                        .status(StatusCode::FORBIDDEN)
+                        .header(http::header::CONTENT_TYPE, "application/json")
+                        .body(ResBody::from(Bytes::from(json_payload)))
+                        .unwrap();
+
+                    return Ok(response);
+                }
+            }
+
+            // 2. Perform Rate Limit Evaluation
             let start = std::time::Instant::now();
             let result = store.check_and_consume(&key, 1).await;
             let duration = start.elapsed();
@@ -84,11 +123,17 @@ where
                 Ok(decision) => {
                     if decision.allowed {
                         crate::metrics::record_allowed(&key);
+                        if let Some(ref jail_mgr) = jail {
+                            jail_mgr.record_success(&key);
+                        }
                         let mut response = inner.call(req).await?;
                         inject_rate_limit_headers(response.headers_mut(), &decision);
                         Ok(response)
                     } else {
                         crate::metrics::record_blocked(&key);
+                        if let Some(ref jail_mgr) = jail {
+                            jail_mgr.record_violation(&key);
+                        }
                         // Rate limit exceeded: return HTTP 429 Too Many Requests response
                         let retry_after = decision.reset_after.as_secs().max(1);
                         let json_payload = serde_json::json!({
@@ -115,3 +160,4 @@ where
         })
     }
 }
+

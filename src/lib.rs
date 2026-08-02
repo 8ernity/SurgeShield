@@ -19,6 +19,7 @@ pub mod config;
 pub mod middleware;
 pub mod metrics;
 pub mod dashboard;
+pub mod jail;
 
 pub use error::{RateLimiterError, Result};
 pub use engine::{
@@ -30,3 +31,5 @@ pub use config::KeyExtractor;
 pub use middleware::{RateLimiterLayer, RateLimiterService};
 pub use metrics::init_prometheus;
 pub use dashboard::render_dashboard;
+pub use jail::{JailConfig, JailManager};
+

@@ -36,7 +36,7 @@ async fn main() {
                 .with_prefix("surgeshield:auth:");
 
             (
-                RateLimiterLayer::new(redis_public, KeyExtractor::ClientIp),
+                RateLimiterLayer::new(redis_public, KeyExtractor::ClientIp).with_default_jail(),
                 RateLimiterLayer::new(redis_auth, KeyExtractor::RoutePath),
                 format!("Distributed Redis Mode ({})", url),
             )
@@ -45,12 +45,13 @@ async fn main() {
             let token_bucket_store = MemoryStore::new_token_bucket(5, 1.0);
             let sliding_window_store = MemoryStore::new_sliding_window(2, Duration::from_secs(10));
             (
-                RateLimiterLayer::new(token_bucket_store, KeyExtractor::ClientIp),
+                RateLimiterLayer::new(token_bucket_store, KeyExtractor::ClientIp).with_default_jail(),
                 RateLimiterLayer::new(sliding_window_store, KeyExtractor::RoutePath),
                 "Local In-Memory Mode".to_string(),
             )
         }
     };
+
 
     // Rate-limited public API routes
     let public_routes = Router::new()

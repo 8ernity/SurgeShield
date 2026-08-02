@@ -12,6 +12,8 @@
             --accent-green-bg: rgba(16, 185, 129, 0.15);
             --accent-red: #ef4444;
             --accent-red-bg: rgba(239, 68, 68, 0.15);
+            --accent-orange: #f59e0b;
+            --accent-orange-bg: rgba(245, 158, 11, 0.15);
             --accent-purple: #c084fc;
             --accent-purple-bg: rgba(192, 132, 252, 0.15);
             --accent-cyan: #22d3ee;
@@ -19,6 +21,7 @@
             --text-primary: #ffffff;
             --text-muted: #cbd5e1;
         }
+
         * { box-sizing: border-box; }
         body {
             margin: 0;
@@ -228,6 +231,12 @@
             border-top: 1.2px solid rgba(239, 68, 68, 0.8);
             color: var(--accent-red);
         }
+        .icon-box-orange {
+            background: var(--accent-orange-bg);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            border-top: 1.2px solid rgba(245, 158, 11, 0.8);
+            color: var(--accent-orange);
+        }
         .icon-box-purple {
             background: var(--accent-purple-bg);
             border: 1px solid rgba(192, 132, 252, 0.4);
@@ -259,7 +268,9 @@
         }
         .stat-green { color: var(--accent-green); text-shadow: 0 0 24px rgba(16, 185, 129, 0.4); }
         .stat-red { color: var(--accent-red); text-shadow: 0 0 24px rgba(239, 68, 68, 0.4); }
+        .stat-orange { color: var(--accent-orange); text-shadow: 0 0 24px rgba(245, 158, 11, 0.4); }
         .stat-purple { color: var(--accent-purple); text-shadow: 0 0 24px rgba(192, 132, 252, 0.4); }
+
         .chart-container {
             position: relative;
             height: 320px;
@@ -333,7 +344,24 @@
                 <div class="stat-value stat-red" id="stat-blocked">0</div>
             </div>
 
-            <!-- Card 3: Evaluation Latency -->
+            <!-- Card 3: Jailed Requests -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="icon-box icon-box-orange">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                    </div>
+                    <div class="card-title-box">
+                        <h3>Jailed Requests</h3>
+                        <p>HTTP 403 Banned</p>
+                    </div>
+                </div>
+                <div class="stat-value stat-orange" id="stat-jailed">0</div>
+            </div>
+
+            <!-- Card 4: Evaluation Speed -->
             <div class="card">
                 <div class="card-header">
                     <div class="icon-box icon-box-purple">
@@ -349,6 +377,7 @@
                 <div class="stat-value stat-purple" id="stat-latency">&lt; 0.1 ms</div>
             </div>
         </div>
+
 
         <div class="charts-grid">
             <div class="card">
@@ -666,11 +695,21 @@
                         tension: 0.3
                     },
                     {
-                        label: 'Blocked (429 Rate Limited)',
+                        label: 'Blocked (429 Limited)',
                         borderColor: '#ef4444',
                         backgroundColor: 'rgba(239, 68, 68, 0.15)',
                         borderWidth: 2.5,
                         pointBackgroundColor: '#ef4444',
+                        data: [],
+                        fill: true,
+                        tension: 0.3
+                    },
+                    {
+                        label: 'Jailed (403 Banned)',
+                        borderColor: '#f59e0b',
+                        backgroundColor: 'rgba(245, 158, 11, 0.15)',
+                        borderWidth: 2.5,
+                        pointBackgroundColor: '#f59e0b',
                         data: [],
                         fill: true,
                         tension: 0.3
@@ -691,10 +730,10 @@
         const ratioChart = new Chart(ctxRatio, {
             type: 'doughnut',
             data: {
-                labels: ['Allowed', 'Blocked'],
+                labels: ['Allowed', 'Blocked', 'Jailed'],
                 datasets: [{
-                    data: [1, 0],
-                    backgroundColor: ['#10b981', '#ef4444'],
+                    data: [1, 0, 0],
+                    backgroundColor: ['#10b981', '#ef4444', '#f59e0b'],
                     borderWidth: 0
                 }]
             },
@@ -707,6 +746,7 @@
 
         let allowedCount = 0;
         let blockedCount = 0;
+        let jailedCount = 0;
 
         async function fetchMetrics() {
             try {
@@ -716,6 +756,7 @@
                 
                 let allowed = 0;
                 let blocked = 0;
+                let jailed = 0;
 
                 text.split('\n').forEach(line => {
                     const trimmed = line.trim();
@@ -729,30 +770,39 @@
                         const parts = trimmed.split(/\s+/);
                         const val = parseInt(parts[parts.length - 1], 10);
                         if (!isNaN(val)) blocked += val;
+                    } else if (trimmed.includes('surgeshield_requests_jailed_total')) {
+                        const parts = trimmed.split(/\s+/);
+                        const val = parseInt(parts[parts.length - 1], 10);
+                        if (!isNaN(val)) jailed += val;
                     }
                 });
 
                 document.getElementById('stat-allowed').innerText = allowed;
                 document.getElementById('stat-blocked').innerText = blocked;
+                document.getElementById('stat-jailed').innerText = jailed;
 
                 const now = new Date().toLocaleTimeString();
                 if (trafficChart.data.labels.length > 15) {
                     trafficChart.data.labels.shift();
                     trafficChart.data.datasets[0].data.shift();
                     trafficChart.data.datasets[1].data.shift();
+                    trafficChart.data.datasets[2].data.shift();
                 }
 
                 const diffAllowed = Math.max(0, allowed - allowedCount);
                 const diffBlocked = Math.max(0, blocked - blockedCount);
+                const diffJailed = Math.max(0, jailed - jailedCount);
                 allowedCount = allowed;
                 blockedCount = blocked;
+                jailedCount = jailed;
 
                 trafficChart.data.labels.push(now);
                 trafficChart.data.datasets[0].data.push(diffAllowed);
                 trafficChart.data.datasets[1].data.push(diffBlocked);
+                trafficChart.data.datasets[2].data.push(diffJailed);
                 trafficChart.update();
 
-                ratioChart.data.datasets[0].data = [allowed || 1, blocked];
+                ratioChart.data.datasets[0].data = [allowed || 1, blocked, jailed];
                 ratioChart.update();
 
             } catch (e) { console.error(e); }
@@ -761,5 +811,6 @@
         setInterval(fetchMetrics, 1000);
         fetchMetrics();
     </script>
+
 </body>
 </html>

@@ -20,6 +20,12 @@ pub fn record_blocked(key: &str) {
     counter!("surgeshield_requests_blocked_total", "key_id" => key.to_string()).increment(1);
 }
 
+/// Increment counter for jailed 403 requests
+pub fn record_jailed(key: &str) {
+    counter!("surgeshield_requests_jailed_total", "key_id" => key.to_string()).increment(1);
+}
+
+
 /// Record rate limit evaluation latency in seconds
 pub fn record_duration(secs: f64) {
     histogram!("surgeshield_evaluation_duration_seconds").record(secs);
