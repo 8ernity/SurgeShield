@@ -4,7 +4,7 @@ use rust_rate_limiter::{
     init_prometheus,
     middleware::RateLimiterLayer,
     render_dashboard,
-    store::MemoryStore,
+    store::{MemoryStore, RedisStore},
 };
 use serde_json::{json, Value};
 use std::net::SocketAddr;
@@ -20,13 +20,37 @@ async fn main() {
     // 1. Initialize Prometheus Exporter Recorder
     let prometheus_handle = init_prometheus().expect("Failed to initialize Prometheus exporter");
 
-    // 2. Create Token Bucket store: Max 5 requests burst, refills 1 token per second
-    let token_bucket_store = MemoryStore::new_token_bucket(5, 1.0);
-    let public_limiter = RateLimiterLayer::new(token_bucket_store, KeyExtractor::ClientIp);
+    // 2. Determine Storage Backend (Redis Cluster vs In-Memory)
+    let redis_url_env = std::env::var("REDIS_URL").ok();
 
-    // 3. Create Sliding Window store for sensitive routes: Max 2 requests per 10 seconds window
-    let sliding_window_store = MemoryStore::new_sliding_window(2, Duration::from_secs(10));
-    let auth_limiter = RateLimiterLayer::new(sliding_window_store, KeyExtractor::RoutePath);
+    let (public_limiter, auth_limiter, mode_label) = match redis_url_env {
+        Some(ref url) => {
+            println!("🔌 Connecting to Distributed Redis at {}...", url);
+            let redis_public = RedisStore::new(url, 5, 1.0)
+                .await
+                .expect("Failed to connect to Redis server!");
+            
+            let redis_auth = RedisStore::new(url, 2, 0.2)
+                .await
+                .expect("Failed to connect to Redis server!")
+                .with_prefix("surgeshield:auth:");
+
+            (
+                RateLimiterLayer::new(redis_public, KeyExtractor::ClientIp),
+                RateLimiterLayer::new(redis_auth, KeyExtractor::RoutePath),
+                format!("Distributed Redis Mode ({})", url),
+            )
+        }
+        None => {
+            let token_bucket_store = MemoryStore::new_token_bucket(5, 1.0);
+            let sliding_window_store = MemoryStore::new_sliding_window(2, Duration::from_secs(10));
+            (
+                RateLimiterLayer::new(token_bucket_store, KeyExtractor::ClientIp),
+                RateLimiterLayer::new(sliding_window_store, KeyExtractor::RoutePath),
+                "Local In-Memory Mode".to_string(),
+            )
+        }
+    };
 
     // Rate-limited public API routes
     let public_routes = Router::new()
@@ -47,6 +71,7 @@ async fn main() {
 
     let addr = SocketAddr::from(([127, 0, 0, 1], 3000));
     println!("🚀 SurgeShield Server running on http://{}", addr);
+    println!("   - ⚡ Engine Mode:   {}", mode_label);
     println!("   - 🛡️ Public API:     http://127.0.0.1:3000/api/public (5 req burst, 1 req/sec)");
     println!("   - 🛡️ Login API:      http://127.0.0.1:3000/api/login  (2 req / 10s window)");
     println!("   - 📊 Prometheus:     http://127.0.0.1:3000/metrics");
