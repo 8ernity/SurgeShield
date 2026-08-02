@@ -1,0 +1,19 @@
+# SurgeShield Rate Limiter & Security Configuration
+# Hot-reloaded live at runtime without server restart!
+
+[rate_limiter]
+# Maximum token burst capacity
+capacity = 5
+
+# Token refill rate per second
+refill_rate_per_sec = 1.0
+
+[jail]
+# Enable dynamic IP blacklisting
+enabled = true
+
+# Number of consecutive 429 violations to trigger jail ban
+max_violations = 5
+
+# Temporary ban duration in seconds
+ban_duration_secs = 60

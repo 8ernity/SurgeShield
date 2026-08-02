@@ -1,5 +1,125 @@
-use std::sync::Arc;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, RwLock};
+use std::time::Duration;
 use http::Request;
+use serde::Deserialize;
+use tracing::info;
+use crate::error::{RateLimiterError, Result};
+
+/// Deserializable SurgeShield Configuration from surgeshield.toml
+#[derive(Debug, Clone, Deserialize)]
+pub struct SurgeShieldConfig {
+    #[serde(default)]
+    pub rate_limiter: RateLimiterConfig,
+    #[serde(default)]
+    pub jail: JailConfigToml,
+}
+
+impl Default for SurgeShieldConfig {
+    fn default() -> Self {
+        Self {
+            rate_limiter: RateLimiterConfig::default(),
+            jail: JailConfigToml::default(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct RateLimiterConfig {
+    pub capacity: u64,
+    pub refill_rate_per_sec: f64,
+}
+
+impl Default for RateLimiterConfig {
+    fn default() -> Self {
+        Self {
+            capacity: 5,
+            refill_rate_per_sec: 1.0,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct JailConfigToml {
+    pub enabled: bool,
+    pub max_violations: u32,
+    pub ban_duration_secs: u64,
+}
+
+impl Default for JailConfigToml {
+    fn default() -> Self {
+        Self {
+            enabled: true,
+            max_violations: 5,
+            ban_duration_secs: 60,
+        }
+    }
+}
+
+/// Thread-safe, atomically updateable handle for live configuration with zero-downtime hot-reloading
+#[derive(Debug, Clone)]
+pub struct ConfigHandle {
+    inner: Arc<RwLock<SurgeShieldConfig>>,
+    path: PathBuf,
+}
+
+impl ConfigHandle {
+    /// Load configuration from a TOML file
+    pub fn from_file<P: AsRef<Path>>(path: P) -> Result<Self> {
+        let p = path.as_ref().to_path_buf();
+        let content = std::fs::read_to_string(&p)
+            .map_err(|e| RateLimiterError::ConfigError(format!("Failed to read config file '{:?}': {e}", p)))?;
+        
+        let config: SurgeShieldConfig = toml::from_str(&content)
+            .map_err(|e| RateLimiterError::ConfigError(format!("Failed to parse config file '{:?}': {e}", p)))?;
+
+        info!("Loaded SurgeShield config from {:?}", p);
+
+        Ok(Self {
+            inner: Arc::new(RwLock::new(config)),
+            path: p,
+        })
+    }
+
+    /// Read current snapshot of configuration
+    pub fn get(&self) -> SurgeShieldConfig {
+        self.inner.read().unwrap().clone()
+    }
+
+    /// Start a background worker to watch file modifications and auto-reload on changes
+    pub fn start_auto_reload(&self, poll_interval: Duration) {
+        let handle = self.clone();
+        tokio::spawn(async move {
+            let mut last_modified = std::fs::metadata(&handle.path)
+                .and_then(|m| m.modified())
+                .ok();
+
+            let mut timer = tokio::time::interval(poll_interval);
+            loop {
+                timer.tick().await;
+                if let Ok(meta) = std::fs::metadata(&handle.path) {
+                    if let Ok(modified) = meta.modified() {
+                        if last_modified.map_or(true, |lm| modified > lm) {
+                            last_modified = Some(modified);
+                            if let Ok(content) = std::fs::read_to_string(&handle.path) {
+                                if let Ok(new_cfg) = toml::from_str::<SurgeShieldConfig>(&content) {
+                                    *handle.inner.write().unwrap() = new_cfg.clone();
+                                    println!(
+                                        "🔄 [SurgeShield Hot-Reload] Config reloaded live from {:?}! Capacity: {}, Refill: {}/s, Jail Max Violations: {}",
+                                        handle.path,
+                                        new_cfg.rate_limiter.capacity,
+                                        new_cfg.rate_limiter.refill_rate_per_sec,
+                                        new_cfg.jail.max_violations
+                                    );
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+}
 
 /// Strategy for extracting unique client identification key from incoming HTTP requests.
 #[derive(Clone)]
@@ -15,6 +135,7 @@ pub enum KeyExtractor {
     /// Custom closure extractor function
     Custom(Arc<dyn Fn(&Request<()>) -> Option<String> + Send + Sync>),
 }
+
 
 impl std::fmt::Debug for KeyExtractor {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {

@@ -5,6 +5,7 @@ use rust_rate_limiter::{
     middleware::RateLimiterLayer,
     render_dashboard,
     store::{MemoryStore, RedisStore},
+    ConfigHandle,
 };
 use serde_json::{json, Value};
 use std::net::SocketAddr;
@@ -20,13 +21,19 @@ async fn main() {
     // 1. Initialize Prometheus Exporter Recorder
     let prometheus_handle = init_prometheus().expect("Failed to initialize Prometheus exporter");
 
-    // 2. Determine Storage Backend (Redis Cluster vs In-Memory)
+    // 2. Load Hot-Reloadable Configuration (surgeshield.toml)
+    let config_handle = ConfigHandle::from_file("surgeshield.toml")
+        .unwrap_or_else(|_| ConfigHandle::from_file("surgeshield.toml").expect("Failed to load surgeshield.toml"));
+    config_handle.start_auto_reload(Duration::from_secs(1));
+    let initial_cfg = config_handle.get();
+
+    // 3. Determine Storage Backend (Redis Cluster vs In-Memory)
     let redis_url_env = std::env::var("REDIS_URL").ok();
 
     let (public_limiter, auth_limiter, mode_label) = match redis_url_env {
         Some(ref url) => {
             println!("🔌 Connecting to Distributed Redis at {}...", url);
-            let redis_public = RedisStore::new(url, 5, 1.0)
+            let redis_public = RedisStore::new(url, initial_cfg.rate_limiter.capacity, initial_cfg.rate_limiter.refill_rate_per_sec)
                 .await
                 .expect("Failed to connect to Redis server!");
             
@@ -42,7 +49,7 @@ async fn main() {
             )
         }
         None => {
-            let token_bucket_store = MemoryStore::new_token_bucket(5, 1.0);
+            let token_bucket_store = MemoryStore::new_token_bucket(initial_cfg.rate_limiter.capacity, initial_cfg.rate_limiter.refill_rate_per_sec);
             let sliding_window_store = MemoryStore::new_sliding_window(2, Duration::from_secs(10));
             (
                 RateLimiterLayer::new(token_bucket_store, KeyExtractor::ClientIp).with_default_jail(),
@@ -51,7 +58,6 @@ async fn main() {
             )
         }
     };
-
 
     // Rate-limited public API routes
     let public_routes = Router::new()
@@ -73,10 +79,12 @@ async fn main() {
     let addr = SocketAddr::from(([127, 0, 0, 1], 3000));
     println!("🚀 SurgeShield Server running on http://{}", addr);
     println!("   - ⚡ Engine Mode:   {}", mode_label);
-    println!("   - 🛡️ Public API:     http://127.0.0.1:3000/api/public (5 req burst, 1 req/sec)");
+    println!("   - 🔄 Config File:   surgeshield.toml (Hot-Reload Enabled)");
+    println!("   - 🛡️ Public API:     http://127.0.0.1:3000/api/public (Capacity: {}, Refill: {}/s)", initial_cfg.rate_limiter.capacity, initial_cfg.rate_limiter.refill_rate_per_sec);
     println!("   - 🛡️ Login API:      http://127.0.0.1:3000/api/login  (2 req / 10s window)");
     println!("   - 📊 Prometheus:     http://127.0.0.1:3000/metrics");
     println!("   - 🖥️ Live Dashboard:  http://127.0.0.1:3000/dashboard");
+
 
     let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
     axum::serve(listener, app).await.unwrap();

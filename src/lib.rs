@@ -27,9 +27,10 @@ pub use engine::{
     TokenBucketEngine, TokenBucketState, SlidingWindowEngine, SlidingWindowState,
 };
 pub use store::{RateLimitStore, MemoryStore, RedisStore};
-pub use config::KeyExtractor;
+pub use config::{KeyExtractor, SurgeShieldConfig, RateLimiterConfig, JailConfigToml, ConfigHandle};
 pub use middleware::{RateLimiterLayer, RateLimiterService};
 pub use metrics::init_prometheus;
 pub use dashboard::render_dashboard;
 pub use jail::{JailConfig, JailManager};
+
 
