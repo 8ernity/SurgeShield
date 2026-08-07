@@ -1,5 +1,5 @@
-use std::time::{Duration, Instant};
 use crate::engine::RateLimitDecision;
+use std::time::{Duration, Instant};
 
 /// Configuration parameters for Token Bucket Algorithm.
 #[derive(Debug, Clone, Copy)]

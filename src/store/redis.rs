@@ -1,7 +1,7 @@
-use std::time::Duration;
 use async_trait::async_trait;
 use redis::aio::MultiplexedConnection;
 use redis::Script;
+use std::time::Duration;
 
 use crate::engine::RateLimitDecision;
 use crate::error::{RateLimiterError, Result};

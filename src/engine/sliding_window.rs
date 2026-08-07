@@ -1,5 +1,5 @@
-use std::time::{Duration, Instant};
 use crate::engine::RateLimitDecision;
+use std::time::{Duration, Instant};
 
 /// Configuration parameters for Sliding Window Counter.
 #[derive(Debug, Clone, Copy)]
@@ -83,7 +83,7 @@ impl SlidingWindowEngine {
         if estimated_count + (cost as f64) <= limit as f64 {
             state.curr_count += cost;
             let remaining = (limit as f64 - (estimated_count + cost as f64)).max(0.0) as u64;
-            
+
             RateLimitDecision {
                 allowed: true,
                 limit,

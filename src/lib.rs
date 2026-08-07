@@ -12,25 +12,25 @@
 //! let middleware = RateLimiterLayer::new(store, KeyExtractor::ClientIp);
 //! ```
 
-pub mod error;
-pub mod engine;
-pub mod store;
 pub mod config;
-pub mod middleware;
-pub mod metrics;
 pub mod dashboard;
+pub mod engine;
+pub mod error;
 pub mod jail;
+pub mod metrics;
+pub mod middleware;
+pub mod store;
 
-pub use error::{RateLimiterError, Result};
-pub use engine::{
-    RateLimitDecision, EngineState, RateLimiterAlgorithm,
-    TokenBucketEngine, TokenBucketState, SlidingWindowEngine, SlidingWindowState,
+pub use config::{
+    ConfigHandle, JailConfigToml, KeyExtractor, RateLimiterConfig, SurgeShieldConfig,
 };
-pub use store::{RateLimitStore, MemoryStore, RedisStore};
-pub use config::{KeyExtractor, SurgeShieldConfig, RateLimiterConfig, JailConfigToml, ConfigHandle};
-pub use middleware::{RateLimiterLayer, RateLimiterService};
-pub use metrics::init_prometheus;
 pub use dashboard::render_dashboard;
+pub use engine::{
+    EngineState, RateLimitDecision, RateLimiterAlgorithm, SlidingWindowEngine, SlidingWindowState,
+    TokenBucketEngine, TokenBucketState,
+};
+pub use error::{RateLimiterError, Result};
 pub use jail::{JailConfig, JailManager};
-
-
+pub use metrics::init_prometheus;
+pub use middleware::{RateLimiterLayer, RateLimiterService};
+pub use store::{MemoryStore, RateLimitStore, RedisStore};

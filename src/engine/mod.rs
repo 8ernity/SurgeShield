@@ -1,9 +1,9 @@
-pub mod token_bucket;
 pub mod sliding_window;
+pub mod token_bucket;
 
+pub use sliding_window::{SlidingWindowEngine, SlidingWindowState};
 use std::time::Duration;
 pub use token_bucket::{TokenBucketEngine, TokenBucketState};
-pub use sliding_window::{SlidingWindowEngine, SlidingWindowState};
 
 /// Decision outcome returned by rate limiter engines.
 #[derive(Debug, Clone, PartialEq, Eq)]

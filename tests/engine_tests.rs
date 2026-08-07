@@ -1,5 +1,5 @@
 use rust_rate_limiter::engine::{
-    TokenBucketEngine, TokenBucketState, SlidingWindowEngine, SlidingWindowState,
+    SlidingWindowEngine, SlidingWindowState, TokenBucketEngine, TokenBucketState,
 };
 use std::thread;
 use std::time::Duration;

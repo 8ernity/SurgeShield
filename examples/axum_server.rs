@@ -22,8 +22,9 @@ async fn main() {
     let prometheus_handle = init_prometheus().expect("Failed to initialize Prometheus exporter");
 
     // 2. Load Hot-Reloadable Configuration (surgeshield.toml)
-    let config_handle = ConfigHandle::from_file("surgeshield.toml")
-        .unwrap_or_else(|_| ConfigHandle::from_file("surgeshield.toml").expect("Failed to load surgeshield.toml"));
+    let config_handle = ConfigHandle::from_file("surgeshield.toml").unwrap_or_else(|_| {
+        ConfigHandle::from_file("surgeshield.toml").expect("Failed to load surgeshield.toml")
+    });
     config_handle.start_auto_reload(Duration::from_secs(1));
     let initial_cfg = config_handle.get();
 
@@ -33,10 +34,14 @@ async fn main() {
     let (public_limiter, auth_limiter, mode_label) = match redis_url_env {
         Some(ref url) => {
             println!("🔌 Connecting to Distributed Redis at {}...", url);
-            let redis_public = RedisStore::new(url, initial_cfg.rate_limiter.capacity, initial_cfg.rate_limiter.refill_rate_per_sec)
-                .await
-                .expect("Failed to connect to Redis server!");
-            
+            let redis_public = RedisStore::new(
+                url,
+                initial_cfg.rate_limiter.capacity,
+                initial_cfg.rate_limiter.refill_rate_per_sec,
+            )
+            .await
+            .expect("Failed to connect to Redis server!");
+
             let redis_auth = RedisStore::new(url, 2, 0.2)
                 .await
                 .expect("Failed to connect to Redis server!")
@@ -49,10 +54,14 @@ async fn main() {
             )
         }
         None => {
-            let token_bucket_store = MemoryStore::new_token_bucket(initial_cfg.rate_limiter.capacity, initial_cfg.rate_limiter.refill_rate_per_sec);
+            let token_bucket_store = MemoryStore::new_token_bucket(
+                initial_cfg.rate_limiter.capacity,
+                initial_cfg.rate_limiter.refill_rate_per_sec,
+            );
             let sliding_window_store = MemoryStore::new_sliding_window(2, Duration::from_secs(10));
             (
-                RateLimiterLayer::new(token_bucket_store, KeyExtractor::ClientIp).with_default_jail(),
+                RateLimiterLayer::new(token_bucket_store, KeyExtractor::ClientIp)
+                    .with_default_jail(),
                 RateLimiterLayer::new(sliding_window_store, KeyExtractor::RoutePath),
                 "Local In-Memory Mode".to_string(),
             )
@@ -73,18 +82,23 @@ async fn main() {
     let app = Router::new()
         .merge(public_routes)
         .merge(auth_routes)
-        .route("/metrics", get(move || async move { prometheus_handle.render() }))
+        .route(
+            "/metrics",
+            get(move || async move { prometheus_handle.render() }),
+        )
         .route("/dashboard", get(render_dashboard));
 
     let addr = SocketAddr::from(([127, 0, 0, 1], 3000));
     println!("🚀 SurgeShield Server running on http://{}", addr);
     println!("   - ⚡ Engine Mode:   {}", mode_label);
     println!("   - 🔄 Config File:   surgeshield.toml (Hot-Reload Enabled)");
-    println!("   - 🛡️ Public API:     http://127.0.0.1:3000/api/public (Capacity: {}, Refill: {}/s)", initial_cfg.rate_limiter.capacity, initial_cfg.rate_limiter.refill_rate_per_sec);
+    println!(
+        "   - 🛡️ Public API:     http://127.0.0.1:3000/api/public (Capacity: {}, Refill: {}/s)",
+        initial_cfg.rate_limiter.capacity, initial_cfg.rate_limiter.refill_rate_per_sec
+    );
     println!("   - 🛡️ Login API:      http://127.0.0.1:3000/api/login  (2 req / 10s window)");
     println!("   - 📊 Prometheus:     http://127.0.0.1:3000/metrics");
     println!("   - 🖥️ Live Dashboard:  http://127.0.0.1:3000/dashboard");
-
 
     let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
     axum::serve(listener, app).await.unwrap();

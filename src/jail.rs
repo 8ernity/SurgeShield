@@ -71,7 +71,9 @@ impl JailManager {
     pub fn record_success(&self, key: &str) {
         if let Some(mut state) = self.inner.states.get_mut(key) {
             // Only reset violations if not currently jailed
-            let is_jailed = state.jailed_until.map_or(false, |until| Instant::now() < until);
+            let is_jailed = state
+                .jailed_until
+                .is_some_and(|until| Instant::now() < until);
             if !is_jailed {
                 state.consecutive_violations = 0;
             }
@@ -82,10 +84,14 @@ impl JailManager {
     /// Returns `(is_newly_jailed, remaining_ban_duration)`.
     pub fn record_violation(&self, key: &str) -> (bool, Option<Duration>) {
         let now = Instant::now();
-        let mut state = self.inner.states.entry(key.to_string()).or_insert(ViolationState {
-            consecutive_violations: 0,
-            jailed_until: None,
-        });
+        let mut state = self
+            .inner
+            .states
+            .entry(key.to_string())
+            .or_insert(ViolationState {
+                consecutive_violations: 0,
+                jailed_until: None,
+            });
 
         // Check if already jailed
         if let Some(until) = state.jailed_until {
@@ -121,7 +127,7 @@ impl JailManager {
         self.inner
             .states
             .iter()
-            .filter(|r| r.value().jailed_until.map_or(false, |until| now < until))
+            .filter(|r| r.value().jailed_until.is_some_and(|until| now < until))
             .count()
     }
 }

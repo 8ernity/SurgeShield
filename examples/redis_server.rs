@@ -1,9 +1,5 @@
 use axum::{routing::get, Json, Router};
-use rust_rate_limiter::{
-    config::KeyExtractor,
-    middleware::RateLimiterLayer,
-    store::RedisStore,
-};
+use rust_rate_limiter::{config::KeyExtractor, middleware::RateLimiterLayer, store::RedisStore};
 use serde_json::{json, Value};
 use std::net::SocketAddr;
 

@@ -15,20 +15,29 @@ async fn test_axum_middleware_rate_limiting() {
         .layer(layer);
 
     // Request 1: Should succeed (200 OK)
-    let req1 = Request::builder().uri("/test").body(axum::body::Body::empty()).unwrap();
+    let req1 = Request::builder()
+        .uri("/test")
+        .body(axum::body::Body::empty())
+        .unwrap();
     let res1 = app.clone().oneshot(req1).await.unwrap();
     assert_eq!(res1.status(), StatusCode::OK);
     assert_eq!(res1.headers().get("X-RateLimit-Limit").unwrap(), "2");
     assert_eq!(res1.headers().get("X-RateLimit-Remaining").unwrap(), "1");
 
     // Request 2: Should succeed (200 OK)
-    let req2 = Request::builder().uri("/test").body(axum::body::Body::empty()).unwrap();
+    let req2 = Request::builder()
+        .uri("/test")
+        .body(axum::body::Body::empty())
+        .unwrap();
     let res2 = app.clone().oneshot(req2).await.unwrap();
     assert_eq!(res2.status(), StatusCode::OK);
     assert_eq!(res2.headers().get("X-RateLimit-Remaining").unwrap(), "0");
 
     // Request 3: Should be rate limited (429 Too Many Requests)
-    let req3 = Request::builder().uri("/test").body(axum::body::Body::empty()).unwrap();
+    let req3 = Request::builder()
+        .uri("/test")
+        .body(axum::body::Body::empty())
+        .unwrap();
     let res3 = app.clone().oneshot(req3).await.unwrap();
     assert_eq!(res3.status(), StatusCode::TOO_MANY_REQUESTS);
     assert!(res3.headers().contains_key("Retry-After"));

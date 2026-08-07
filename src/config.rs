@@ -1,10 +1,10 @@
+use crate::error::{RateLimiterError, Result};
+use http::Request;
+use serde::Deserialize;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, RwLock};
 use std::time::Duration;
-use http::Request;
-use serde::Deserialize;
 use tracing::info;
-use crate::error::{RateLimiterError, Result};
 
 /// Deserializable SurgeShield Configuration from surgeshield.toml
 #[derive(Debug, Clone, Deserialize)]
@@ -15,6 +15,7 @@ pub struct SurgeShieldConfig {
     pub jail: JailConfigToml,
 }
 
+#[allow(clippy::derivable_impls)]
 impl Default for SurgeShieldConfig {
     fn default() -> Self {
         Self {
@@ -67,11 +68,13 @@ impl ConfigHandle {
     /// Load configuration from a TOML file
     pub fn from_file<P: AsRef<Path>>(path: P) -> Result<Self> {
         let p = path.as_ref().to_path_buf();
-        let content = std::fs::read_to_string(&p)
-            .map_err(|e| RateLimiterError::ConfigError(format!("Failed to read config file '{:?}': {e}", p)))?;
-        
-        let config: SurgeShieldConfig = toml::from_str(&content)
-            .map_err(|e| RateLimiterError::ConfigError(format!("Failed to parse config file '{:?}': {e}", p)))?;
+        let content = std::fs::read_to_string(&p).map_err(|e| {
+            RateLimiterError::ConfigError(format!("Failed to read config file '{:?}': {e}", p))
+        })?;
+
+        let config: SurgeShieldConfig = toml::from_str(&content).map_err(|e| {
+            RateLimiterError::ConfigError(format!("Failed to parse config file '{:?}': {e}", p))
+        })?;
 
         info!("Loaded SurgeShield config from {:?}", p);
 
@@ -99,7 +102,7 @@ impl ConfigHandle {
                 timer.tick().await;
                 if let Ok(meta) = std::fs::metadata(&handle.path) {
                     if let Ok(modified) = meta.modified() {
-                        if last_modified.map_or(true, |lm| modified > lm) {
+                        if !last_modified.is_some_and(|lm| modified <= lm) {
                             last_modified = Some(modified);
                             if let Ok(content) = std::fs::read_to_string(&handle.path) {
                                 if let Ok(new_cfg) = toml::from_str::<SurgeShieldConfig>(&content) {
@@ -133,9 +136,9 @@ pub enum KeyExtractor {
     /// Combine multiple extractors into a colon-separated composite key (e.g. "IP:Path")
     Composite(Vec<KeyExtractor>),
     /// Custom closure extractor function
+    #[allow(clippy::type_complexity)]
     Custom(Arc<dyn Fn(&Request<()>) -> Option<String> + Send + Sync>),
 }
-
 
 impl std::fmt::Debug for KeyExtractor {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -171,12 +174,11 @@ impl KeyExtractor {
                 // Fallback default
                 Some("127.0.0.1".to_string())
             }
-            KeyExtractor::Header(header_name) => {
-                req.headers()
-                    .get(header_name)
-                    .and_then(|val| val.to_str().ok())
-                    .map(|s| s.to_string())
-            }
+            KeyExtractor::Header(header_name) => req
+                .headers()
+                .get(header_name)
+                .and_then(|val| val.to_str().ok())
+                .map(|s| s.to_string()),
             KeyExtractor::RoutePath => Some(req.uri().path().to_string()),
             KeyExtractor::Composite(extractors) => {
                 let parts: Vec<String> = extractors

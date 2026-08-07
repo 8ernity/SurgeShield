@@ -4,9 +4,9 @@ pub mod redis;
 pub use memory::MemoryStore;
 pub use redis::RedisStore;
 
-use async_trait::async_trait;
 use crate::engine::RateLimitDecision;
 use crate::error::Result;
+use async_trait::async_trait;
 
 /// Abstract trait for thread-safe rate limit storage backends.
 #[async_trait]

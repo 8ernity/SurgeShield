@@ -1,12 +1,12 @@
-use std::sync::Arc;
-use std::time::{Duration, Instant};
 use async_trait::async_trait;
 use dashmap::DashMap;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
 use tracing::{debug, info};
 
 use crate::engine::{
-    EngineState, RateLimitDecision, RateLimiterAlgorithm,
-    TokenBucketEngine, TokenBucketState, SlidingWindowEngine, SlidingWindowState,
+    EngineState, RateLimitDecision, RateLimiterAlgorithm, SlidingWindowEngine, SlidingWindowState,
+    TokenBucketEngine, TokenBucketState,
 };
 use crate::error::Result;
 use crate::store::RateLimitStore;
@@ -28,13 +28,19 @@ impl MemoryStore {
     /// Create a new MemoryStore with Token Bucket algorithm and default 5-minute TTL eviction task
     pub fn new_token_bucket(capacity: u64, refill_rate_per_sec: f64) -> Self {
         let engine = TokenBucketEngine::new(capacity, refill_rate_per_sec);
-        Self::with_algorithm(RateLimiterAlgorithm::TokenBucket(engine), Duration::from_secs(300))
+        Self::with_algorithm(
+            RateLimiterAlgorithm::TokenBucket(engine),
+            Duration::from_secs(300),
+        )
     }
 
     /// Create a new MemoryStore with Sliding Window algorithm and default 5-minute TTL eviction task
     pub fn new_sliding_window(max_requests: u64, window_duration: Duration) -> Self {
         let engine = SlidingWindowEngine::new(max_requests, window_duration);
-        Self::with_algorithm(RateLimiterAlgorithm::SlidingWindow(engine), Duration::from_secs(300))
+        Self::with_algorithm(
+            RateLimiterAlgorithm::SlidingWindow(engine),
+            Duration::from_secs(300),
+        )
     }
 
     /// Instantiate MemoryStore with specified algorithm and start background cleanup worker
@@ -59,7 +65,10 @@ impl MemoryStore {
                     }
                 });
                 if evicted > 0 {
-                    info!(count = evicted, "Completed rate limiter background TTL eviction pass");
+                    info!(
+                        count = evicted,
+                        "Completed rate limiter background TTL eviction pass"
+                    );
                 }
             }
         });
@@ -81,7 +90,9 @@ impl RateLimitStore for MemoryStore {
             let initial_state = match &self.algorithm {
                 RateLimiterAlgorithm::TokenBucket(tb) => {
                     // Start bucket full
-                    EngineState::TokenBucket(TokenBucketState::new(tb.evaluate_state(&mut TokenBucketState::new(1), 0).limit))
+                    EngineState::TokenBucket(TokenBucketState::new(
+                        tb.evaluate_state(&mut TokenBucketState::new(1), 0).limit,
+                    ))
                 }
                 RateLimiterAlgorithm::SlidingWindow(_) => {
                     EngineState::SlidingWindow(SlidingWindowState::new())

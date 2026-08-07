@@ -1,12 +1,12 @@
 pub mod headers;
 
-use std::sync::Arc;
-use std::task::{Context, Poll};
 use std::future::Future;
 use std::pin::Pin;
+use std::sync::Arc;
+use std::task::{Context, Poll};
 
-use http::{Request, Response, StatusCode};
 use bytes::Bytes;
+use http::{Request, Response, StatusCode};
 use tower_layer::Layer;
 use tower_service::Service;
 
@@ -90,7 +90,9 @@ where
         let jail = self.jail.clone();
 
         Box::pin(async move {
-            let key = key_extractor.extract(&req).unwrap_or_else(|| "unknown".to_string());
+            let key = key_extractor
+                .extract(&req)
+                .unwrap_or_else(|| "unknown".to_string());
 
             // 1. Check if key is currently jailed (banned)
             if let Some(ref jail_mgr) = jail {
@@ -160,4 +162,3 @@ where
         })
     }
 }
-

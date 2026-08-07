@@ -1,5 +1,5 @@
-use http::HeaderMap;
 use crate::engine::RateLimitDecision;
+use http::HeaderMap;
 
 pub const HEADER_LIMIT: &str = "X-RateLimit-Limit";
 pub const HEADER_REMAINING: &str = "X-RateLimit-Remaining";
