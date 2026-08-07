@@ -4,8 +4,9 @@
 
 [![Rust 2021](https://img.shields.io/badge/Rust-2021-orange.svg?style=flat-square&logo=rust)](https://www.rust-lang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
-[![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg?style=flat-square)]()
+[![CI & Quality](https://github.com/8ernity/SurgeShield/actions/workflows/ci.yml/badge.svg)](https://github.com/8ernity/SurgeShield/actions/workflows/ci.yml)
 [![Platform: Cross--Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg?style=flat-square)]()
+
 
 ---
 
