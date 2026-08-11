@@ -58,7 +58,7 @@ jobs:
           tar -czf ${{ matrix.archive_name }} -C target/${{ matrix.target }}/release/examples axum_server surgeshield.toml
 
       - name: Upload Binary Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.archive_name }}
           path: ${{ matrix.archive_name }}
