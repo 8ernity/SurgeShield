@@ -7,7 +7,7 @@ description = "A high-performance, async, thread-safe rate limiter library and T
 
 [dependencies]
 tokio = { version = "1.38", features = ["full"] }
-tower = { version = "0.4", features = ["util"] }
+tower = { version = "0.5", features = ["util"] }
 tower-layer = "0.3"
 tower-service = "0.3"
 axum = { version = "0.7", features = ["macros"] }
@@ -28,5 +28,5 @@ toml = "0.8"
 
 
 [dev-dependencies]
-tower = { version = "0.4", features = ["util"] }
+tower = { version = "0.5", features = ["util"] }
 reqwest = { version = "0.12", features = ["json"] }
